@@ -1,0 +1,6 @@
+# Battle Bots Simulator Requirements
+# Pure Python 3.x standard library - no external dependencies required
+
+# Development dependencies (optional)
+pytest>=7.0.0
+pytest-cov>=4.0.0
