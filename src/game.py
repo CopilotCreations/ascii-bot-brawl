@@ -140,7 +140,11 @@ class Game:
         return bots
     
     def setup(self) -> None:
-        """Set up the game (obstacles, initial state)."""
+        """Set up the game by placing obstacles and initializing initial state.
+        
+        Adds random obstacles to the arena based on the configured obstacle count.
+        Should be called before running the game loop.
+        """
         if self.obstacle_count > 0:
             self.arena.add_random_obstacles(self.obstacle_count)
     
@@ -171,7 +175,13 @@ class Game:
         return self._end_game()
     
     def _execute_turn(self) -> None:
-        """Execute a single turn of the game."""
+        """Execute a single turn of the game.
+        
+        Processes all bot actions in order: movement, then attacks.
+        Checks for game-ending conditions (one or zero bots remaining).
+        Handles power-up spawning and collection, death logging, and
+        arena visualization if enabled.
+        """
         alive_bots = self.arena.get_alive_bots()
         
         if len(alive_bots) <= 1:
@@ -264,7 +274,12 @@ class Game:
                 self._winner = alive_bots[0]
     
     def _end_game(self) -> GameSummary:
-        """End the game and generate summary."""
+        """End the game and generate a summary of the match.
+        
+        Returns:
+            GameSummary: Contains the winner, final bot states, turn count,
+                and other statistics about the completed game.
+        """
         summary = self.reporter.end_game(
             self.arena.bots,
             (self.arena_width, self.arena_height),

@@ -21,21 +21,32 @@ class TestAction:
     """Tests for Action dataclass."""
     
     def test_move_action(self):
-        """Test creating a move action."""
+        """Test creating a move action.
+
+        Verifies that a move action stores the correct action type,
+        direction, and has no target.
+        """
         action = Action(action_type="move", direction=Direction.UP)
         assert action.action_type == "move"
         assert action.direction == Direction.UP
         assert action.target is None
     
     def test_attack_action(self):
-        """Test creating an attack action."""
+        """Test creating an attack action.
+
+        Verifies that an attack action stores the correct action type,
+        target position, and has no direction.
+        """
         action = Action(action_type="attack", target=(5, 5))
         assert action.action_type == "attack"
         assert action.target == (5, 5)
         assert action.direction is None
     
     def test_wait_action(self):
-        """Test creating a wait action."""
+        """Test creating a wait action.
+
+        Verifies that a wait action stores the correct action type.
+        """
         action = Action(action_type="wait")
         assert action.action_type == "wait"
 
@@ -44,7 +55,11 @@ class TestBotState:
     """Tests for BotState dataclass."""
     
     def test_bot_state_creation(self):
-        """Test creating a bot state."""
+        """Test creating a bot state.
+
+        Verifies that a BotState dataclass correctly stores all
+        bot attributes including name, health, position, and alive status.
+        """
         state = BotState(
             name="Test",
             health=100,
@@ -65,7 +80,11 @@ class TestBot:
     """Tests for Bot class."""
     
     def test_bot_creation_default(self):
-        """Test creating a bot with default values."""
+        """Test creating a bot with default values.
+
+        Verifies that a Bot created with only a name has the expected
+        default values for health, position, facing direction, and combat stats.
+        """
         bot = Bot(name="TestBot")
         assert bot.name == "TestBot"
         assert bot.health == 100
@@ -77,7 +96,12 @@ class TestBot:
         assert bot.is_alive is True
     
     def test_bot_creation_custom(self):
-        """Test creating a bot with custom values."""
+        """Test creating a bot with custom values.
+
+        Verifies that a Bot created with custom parameters correctly
+        stores all provided values including custom health, position,
+        facing direction, attack range, and damage.
+        """
         bot = Bot(
             name="CustomBot",
             health=50,
@@ -95,7 +119,11 @@ class TestBot:
         assert bot.attack_damage == 30
     
     def test_bot_symbol(self):
-        """Test bot symbol is first letter of name."""
+        """Test bot symbol is first letter of name.
+
+        Verifies that the symbol property returns the uppercase first
+        letter of the bot's name regardless of original case.
+        """
         bot = Bot(name="Alpha")
         assert bot.symbol == "A"
         
@@ -103,7 +131,11 @@ class TestBot:
         assert bot2.symbol == "B"
     
     def test_bot_is_alive(self):
-        """Test is_alive property."""
+        """Test is_alive property.
+
+        Verifies that is_alive returns True when health is positive
+        and False when health is zero or negative.
+        """
         bot = Bot(name="Test", health=100)
         assert bot.is_alive is True
         
@@ -114,7 +146,11 @@ class TestBot:
         assert bot.is_alive is False
     
     def test_bot_take_damage(self):
-        """Test taking damage."""
+        """Test taking damage.
+
+        Verifies that take_damage reduces health by the specified amount
+        and returns the actual damage dealt.
+        """
         bot = Bot(name="Test", health=100)
         
         actual = bot.take_damage(30)
@@ -123,7 +159,11 @@ class TestBot:
         assert bot.damage_taken == 30
     
     def test_bot_take_lethal_damage(self):
-        """Test taking lethal damage."""
+        """Test taking lethal damage.
+
+        Verifies that damage exceeding current health is capped at current
+        health and results in the bot dying (is_alive becomes False).
+        """
         bot = Bot(name="Test", health=50)
         
         actual = bot.take_damage(100)
@@ -132,7 +172,11 @@ class TestBot:
         assert bot.is_alive is False
     
     def test_bot_move_valid(self):
-        """Test valid movement."""
+        """Test valid movement.
+
+        Verifies that moving in a valid direction updates position,
+        facing direction, and increments the moves counter.
+        """
         bot = Bot(name="Test", position=(5, 5))
         
         result = bot.move(Direction.UP, 10, 10)
@@ -142,7 +186,11 @@ class TestBot:
         assert bot.moves_made == 1
     
     def test_bot_move_invalid_boundary(self):
-        """Test movement blocked by boundary."""
+        """Test movement blocked by boundary.
+
+        Verifies that attempting to move outside arena boundaries fails
+        and the bot's position remains unchanged.
+        """
         bot = Bot(name="Test", position=(0, 0))
         
         result = bot.move(Direction.UP, 10, 10)
@@ -154,7 +202,11 @@ class TestBot:
         assert bot.position == (0, 0)
     
     def test_bot_can_attack_in_range(self):
-        """Test can_attack for target in range."""
+        """Test can_attack for target in range.
+
+        Verifies that can_attack returns True for all adjacent positions
+        when attack range is 1.
+        """
         bot = Bot(name="Test", position=(5, 5), attack_range=1)
         
         assert bot.can_attack((5, 4)) is True
@@ -163,7 +215,11 @@ class TestBot:
         assert bot.can_attack((6, 5)) is True
     
     def test_bot_can_attack_out_of_range(self):
-        """Test can_attack for target out of range."""
+        """Test can_attack for target out of range.
+
+        Verifies that can_attack returns False for positions beyond
+        the bot's attack range.
+        """
         bot = Bot(name="Test", position=(5, 5), attack_range=1)
         
         assert bot.can_attack((5, 3)) is False
@@ -171,7 +227,11 @@ class TestBot:
         assert bot.can_attack((0, 0)) is False
     
     def test_bot_can_attack_extended_range(self):
-        """Test can_attack with extended range."""
+        """Test can_attack with extended range.
+
+        Verifies that can_attack correctly handles extended attack ranges
+        using Manhattan distance calculation.
+        """
         bot = Bot(name="Test", position=(5, 5), attack_range=3)
         
         assert bot.can_attack((5, 2)) is True
@@ -179,7 +239,11 @@ class TestBot:
         assert bot.can_attack((6, 6)) is True  # Manhattan distance 2
     
     def test_bot_get_state(self):
-        """Test getting bot state snapshot."""
+        """Test getting bot state snapshot.
+
+        Verifies that get_state returns a BotState dataclass with
+        accurate copies of all bot attributes.
+        """
         bot = Bot(name="Test", health=80, position=(3, 4))
         
         state = bot.get_state()
@@ -190,7 +254,11 @@ class TestBot:
         assert state.is_alive is True
     
     def test_bot_repr(self):
-        """Test bot string representation."""
+        """Test bot string representation.
+
+        Verifies that the __repr__ method returns a string containing
+        the bot's name and health for debugging purposes.
+        """
         bot = Bot(name="Test", health=80, position=(3, 4))
         repr_str = repr(bot)
         assert "Test" in repr_str
@@ -201,12 +269,19 @@ class TestRandomAI:
     """Tests for RandomAI strategy."""
     
     def test_random_ai_creation(self):
-        """Test creating random AI."""
+        """Test creating random AI.
+
+        Verifies that a RandomAI instance can be created successfully.
+        """
         ai = RandomAI()
         assert ai is not None
     
     def test_random_ai_with_seed(self):
-        """Test random AI with seed for reproducibility."""
+        """Test random AI with seed for reproducibility.
+
+        Verifies that two RandomAI instances with the same seed produce
+        identical decisions for the same game state.
+        """
         ai1 = RandomAI(seed=42)
         ai2 = RandomAI(seed=42)
         
@@ -232,7 +307,11 @@ class TestRandomAI:
         assert action1.action_type == action2.action_type
     
     def test_random_ai_returns_action(self):
-        """Test that random AI returns valid action."""
+        """Test that random AI returns valid action.
+
+        Verifies that the decide method returns an Action instance
+        with a valid action type (move, attack, or wait).
+        """
         ai = RandomAI(seed=42)
         
         state = GameState(
@@ -260,7 +339,11 @@ class TestGreedyAI:
     """Tests for GreedyAI strategy."""
     
     def test_greedy_ai_attacks_in_range(self):
-        """Test greedy AI attacks when enemy in range."""
+        """Test greedy AI attacks when enemy in range.
+
+        Verifies that GreedyAI chooses to attack when an enemy bot
+        is within attack range.
+        """
         ai = GreedyAI()
         
         state = GameState(
@@ -295,7 +378,11 @@ class TestGreedyAI:
         assert action.target == (5, 4)
     
     def test_greedy_ai_moves_towards_enemy(self):
-        """Test greedy AI moves towards enemy when out of range."""
+        """Test greedy AI moves towards enemy when out of range.
+
+        Verifies that GreedyAI chooses to move toward the nearest enemy
+        when no enemies are within attack range.
+        """
         ai = GreedyAI()
         
         state = GameState(
@@ -330,7 +417,11 @@ class TestGreedyAI:
         assert action.direction in [Direction.RIGHT, Direction.DOWN]
     
     def test_greedy_ai_waits_no_enemies(self):
-        """Test greedy AI waits when no enemies."""
+        """Test greedy AI waits when no enemies.
+
+        Verifies that GreedyAI chooses to wait when there are no
+        enemy bots present in the game state.
+        """
         ai = GreedyAI()
         
         state = GameState(
@@ -357,7 +448,11 @@ class TestDefensiveAI:
     """Tests for DefensiveAI strategy."""
     
     def test_defensive_ai_attacks_in_range(self):
-        """Test defensive AI attacks when enemy in range."""
+        """Test defensive AI attacks when enemy in range.
+
+        Verifies that DefensiveAI chooses to attack when an enemy bot
+        is within attack range.
+        """
         ai = DefensiveAI()
         
         state = GameState(
@@ -391,7 +486,11 @@ class TestDefensiveAI:
         assert action.action_type == "attack"
     
     def test_defensive_ai_targets_weakest(self):
-        """Test defensive AI targets weakest enemy in range."""
+        """Test defensive AI targets weakest enemy in range.
+
+        Verifies that DefensiveAI prioritizes attacking the enemy with
+        the lowest health when multiple enemies are in range.
+        """
         ai = DefensiveAI()
         
         state = GameState(
@@ -440,7 +539,11 @@ class TestHunterAI:
     """Tests for HunterAI strategy."""
     
     def test_hunter_ai_attacks_weakest(self):
-        """Test hunter AI attacks weakest enemy when in range."""
+        """Test hunter AI attacks weakest enemy when in range.
+
+        Verifies that HunterAI prioritizes attacking the enemy with
+        the lowest health when within attack range.
+        """
         ai = HunterAI()
         
         state = GameState(
@@ -485,7 +588,11 @@ class TestHunterAI:
         assert action.target == (5, 7)  # Weak enemy position
     
     def test_hunter_ai_moves_towards_weakest(self):
-        """Test hunter AI moves towards weakest enemy."""
+        """Test hunter AI moves towards weakest enemy.
+
+        Verifies that HunterAI chooses to move toward the weakest enemy
+        when no enemies are within attack range.
+        """
         ai = HunterAI()
         
         state = GameState(
@@ -534,33 +641,57 @@ class TestCreateAI:
     """Tests for create_ai factory function."""
     
     def test_create_random_ai(self):
-        """Test creating random AI by name."""
+        """Test creating random AI by name.
+
+        Verifies that create_ai factory returns a RandomAI instance
+        when called with 'random' strategy name.
+        """
         ai = create_ai("random")
         assert isinstance(ai, RandomAI)
     
     def test_create_greedy_ai(self):
-        """Test creating greedy AI by name."""
+        """Test creating greedy AI by name.
+
+        Verifies that create_ai factory returns a GreedyAI instance
+        when called with 'greedy' strategy name.
+        """
         ai = create_ai("greedy")
         assert isinstance(ai, GreedyAI)
     
     def test_create_defensive_ai(self):
-        """Test creating defensive AI by name."""
+        """Test creating defensive AI by name.
+
+        Verifies that create_ai factory returns a DefensiveAI instance
+        when called with 'defensive' strategy name.
+        """
         ai = create_ai("defensive")
         assert isinstance(ai, DefensiveAI)
     
     def test_create_hunter_ai(self):
-        """Test creating hunter AI by name."""
+        """Test creating hunter AI by name.
+
+        Verifies that create_ai factory returns a HunterAI instance
+        when called with 'hunter' strategy name.
+        """
         ai = create_ai("hunter")
         assert isinstance(ai, HunterAI)
     
     def test_create_unknown_ai_raises(self):
-        """Test creating unknown AI raises ValueError."""
+        """Test creating unknown AI raises ValueError.
+
+        Verifies that create_ai raises a ValueError with a descriptive
+        message when called with an unrecognized strategy name.
+        """
         with pytest.raises(ValueError) as exc_info:
             create_ai("unknown")
         assert "Unknown AI strategy" in str(exc_info.value)
     
     def test_ai_strategies_dict(self):
-        """Test AI_STRATEGIES contains all strategies."""
+        """Test AI_STRATEGIES contains all strategies.
+
+        Verifies that the AI_STRATEGIES dictionary contains entries
+        for all available AI strategy types.
+        """
         assert "random" in AI_STRATEGIES
         assert "greedy" in AI_STRATEGIES
         assert "defensive" in AI_STRATEGIES

@@ -10,7 +10,12 @@ class TestTurnEvent:
     """Tests for TurnEvent dataclass."""
     
     def test_turn_event_creation(self):
-        """Test creating a turn event."""
+        """Test creating a turn event.
+
+        Verifies that a TurnEvent can be created with turn number, bot name,
+        action type, and details dictionary, and that all attributes are
+        correctly stored.
+        """
         event = TurnEvent(
             turn_number=1,
             bot_name="Test",
@@ -27,7 +32,11 @@ class TestBotStats:
     """Tests for BotStats dataclass."""
     
     def test_bot_stats_creation(self):
-        """Test creating bot stats."""
+        """Test creating bot stats.
+
+        Verifies that a BotStats object can be created with all required
+        statistics fields and that values are correctly stored.
+        """
         stats = BotStats(
             name="TestBot",
             final_health=50,
@@ -50,7 +59,11 @@ class TestGameSummary:
     """Tests for GameSummary dataclass."""
     
     def test_game_summary_creation(self):
-        """Test creating game summary."""
+        """Test creating game summary.
+
+        Verifies that a GameSummary can be created with winner, turns,
+        duration, arena size, bot count, and stats list.
+        """
         summary = GameSummary(
             winner="TestBot",
             total_turns=25,
@@ -65,7 +78,11 @@ class TestGameSummary:
         assert summary.is_tie is False
     
     def test_game_summary_tie(self):
-        """Test game summary for tie."""
+        """Test game summary for tie.
+
+        Verifies that a GameSummary correctly handles tie games with
+        no winner and a list of tie participants.
+        """
         summary = GameSummary(
             winner=None,
             total_turns=100,
@@ -85,18 +102,29 @@ class TestReporter:
     """Tests for Reporter class."""
     
     def test_reporter_creation(self):
-        """Test creating a reporter."""
+        """Test creating a reporter.
+
+        Verifies that a Reporter is created with verbose=False by default
+        and an empty events list.
+        """
         reporter = Reporter()
         assert reporter.verbose is False
         assert len(reporter.events) == 0
     
     def test_reporter_creation_verbose(self):
-        """Test creating verbose reporter."""
+        """Test creating verbose reporter.
+
+        Verifies that a Reporter can be created with verbose=True.
+        """
         reporter = Reporter(verbose=True)
         assert reporter.verbose is True
     
     def test_reporter_start_game(self):
-        """Test starting game logging."""
+        """Test starting game logging.
+
+        Verifies that start_game initializes the start time and adds
+        appropriate log entries for the game start and participating bots.
+        """
         reporter = Reporter()
         bots = [
             Bot(name="Alpha"),
@@ -112,7 +140,10 @@ class TestReporter:
         assert "Bravo" in log
     
     def test_reporter_log_turn_start(self):
-        """Test logging turn start."""
+        """Test logging turn start.
+
+        Verifies that log_turn_start adds a turn header to the log.
+        """
         reporter = Reporter()
         bots = [Bot(name="Test")]
         reporter.start_game(bots, (10, 10))
@@ -123,7 +154,11 @@ class TestReporter:
         assert "Turn 1" in log
     
     def test_reporter_log_action_move(self):
-        """Test logging move action."""
+        """Test logging move action.
+
+        Verifies that log_action correctly records a move action event
+        and adds it to the events list.
+        """
         reporter = Reporter()
         bots = [Bot(name="Test")]
         reporter.start_game(bots, (10, 10))
@@ -136,7 +171,11 @@ class TestReporter:
         assert "move" in log
     
     def test_reporter_log_action_attack(self):
-        """Test logging attack action."""
+        """Test logging attack action.
+
+        Verifies that log_action correctly records an attack action
+        with target and damage information.
+        """
         reporter = Reporter()
         bots = [Bot(name="Attacker"), Bot(name="Target")]
         reporter.start_game(bots, (10, 10))
@@ -154,7 +193,11 @@ class TestReporter:
         assert "Target" in log
     
     def test_reporter_log_death(self):
-        """Test logging bot death."""
+        """Test logging bot death.
+
+        Verifies that log_death records a bot elimination with the
+        victim and killer information in the log.
+        """
         reporter = Reporter()
         bots = [Bot(name="Victim"), Bot(name="Killer")]
         reporter.start_game(bots, (10, 10))
@@ -167,7 +210,11 @@ class TestReporter:
         assert "Killer" in log
     
     def test_reporter_log_powerup(self):
-        """Test logging power-up collection."""
+        """Test logging power-up collection.
+
+        Verifies that log_powerup records when a bot collects a power-up
+        with the type and value information.
+        """
         reporter = Reporter()
         bots = [Bot(name="Test")]
         reporter.start_game(bots, (10, 10))
@@ -179,7 +226,11 @@ class TestReporter:
         assert "power-up" in log
     
     def test_reporter_end_game(self):
-        """Test ending game and getting summary."""
+        """Test ending game and getting summary.
+
+        Verifies that end_game sets the end time and returns a valid
+        GameSummary with the correct winner and turn count.
+        """
         reporter = Reporter()
         bots = [
             Bot(name="Winner"),
@@ -197,7 +248,11 @@ class TestReporter:
         assert summary.total_turns == 15
     
     def test_reporter_end_game_tie(self):
-        """Test ending game with tie."""
+        """Test ending game with tie.
+
+        Verifies that end_game correctly identifies a tie when multiple
+        bots survive and sets tie_participants accordingly.
+        """
         reporter = Reporter()
         bots = [
             Bot(name="Bot1"),
@@ -211,7 +266,11 @@ class TestReporter:
         assert len(summary.tie_participants) == 2
     
     def test_reporter_format_summary(self):
-        """Test formatting game summary."""
+        """Test formatting game summary.
+
+        Verifies that format_summary produces a human-readable string
+        containing the winner and game statistics.
+        """
         reporter = Reporter()
         
         stats = [
@@ -244,7 +303,11 @@ class TestReporter:
         assert "20" in formatted  # total turns
     
     def test_reporter_format_summary_tie(self):
-        """Test formatting tie game summary."""
+        """Test formatting tie game summary.
+
+        Verifies that format_summary correctly formats a tie game
+        with all tie participants listed.
+        """
         reporter = Reporter()
         
         summary = GameSummary(
@@ -264,7 +327,11 @@ class TestReporter:
         assert "Bot2" in formatted
     
     def test_reporter_to_json(self):
-        """Test converting summary to JSON."""
+        """Test converting summary to JSON.
+
+        Verifies that to_json produces valid JSON containing winner,
+        total_turns, bot_stats, and events.
+        """
         reporter = Reporter()
         bots = [Bot(name="Test")]
         reporter.start_game(bots, (10, 10))
@@ -280,7 +347,11 @@ class TestReporter:
         assert "events" in data
     
     def test_reporter_get_log(self):
-        """Test getting full log."""
+        """Test getting full log.
+
+        Verifies that get_log returns a non-empty string containing
+        all logged game events.
+        """
         reporter = Reporter()
         bots = [Bot(name="Test")]
         reporter.start_game(bots, (10, 10))

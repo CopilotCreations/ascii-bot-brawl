@@ -133,7 +133,11 @@ class Arena:
         return None
     
     def get_alive_bots(self) -> List[Bot]:
-        """Get all alive bots in the arena."""
+        """Get all alive bots in the arena.
+
+        Returns:
+            List[Bot]: A list of all bots that are currently alive.
+        """
         return [bot for bot in self.bots if bot.is_alive]
     
     def is_position_valid(self, position: Tuple[int, int]) -> bool:
@@ -171,7 +175,12 @@ class Arena:
         return False
     
     def get_available_positions(self) -> List[Tuple[int, int]]:
-        """Get all unoccupied positions in the arena."""
+        """Get all unoccupied positions in the arena.
+
+        Returns:
+            List[Tuple[int, int]]: A list of (x, y) positions that are not
+                occupied by bots or obstacles.
+        """
         available = []
         for x in range(self.width):
             for y in range(self.height):
@@ -196,7 +205,11 @@ class Arena:
         return None
     
     def remove_powerup(self, powerup: PowerUp) -> None:
-        """Remove a power-up from the arena."""
+        """Remove a power-up from the arena.
+
+        Args:
+            powerup: The PowerUp instance to remove from the arena.
+        """
         if powerup in self.powerups:
             self.powerups.remove(powerup)
     

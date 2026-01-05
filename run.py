@@ -30,7 +30,32 @@ from src.bot import (
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command line arguments."""
+    """Parse command line arguments.
+
+    Configures and parses all CLI arguments for the Battle Bots Simulator,
+    including bot configuration, arena settings, game mechanics, display
+    options, and output formats.
+
+    Returns:
+        argparse.Namespace: Parsed command line arguments containing:
+            - bots (int): Number of bots to create.
+            - ai (list[str] | None): AI strategies to use.
+            - size (int): Arena size (NxN).
+            - width (int | None): Arena width override.
+            - height (int | None): Arena height override.
+            - obstacles (int): Number of obstacles.
+            - powerups (bool): Whether to enable power-ups.
+            - powerup_rate (float): Power-up spawn probability.
+            - max_turns (int): Maximum turns before tie.
+            - delay (float): Delay between turns in seconds.
+            - no_visual (bool): Whether to disable visualization.
+            - verbose (bool): Whether to enable verbose output.
+            - json (bool): Whether to output JSON summary.
+            - seed (int | None): Random seed for reproducibility.
+            - health (int): Bot starting health.
+            - damage (int): Bot attack damage.
+            - range (int): Bot attack range.
+    """
     parser = argparse.ArgumentParser(
         description="Battle Bots Simulator - ASCII turn-based battle arena",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -179,7 +204,19 @@ AI Strategies:
 
 
 def main() -> int:
-    """Main entry point."""
+    """Main entry point for the Battle Bots Simulator.
+
+    Parses command line arguments, initializes the game with the specified
+    configuration, adds bots with their AI strategies, and runs the game
+    simulation.
+
+    Returns:
+        int: Exit code. 0 for success, 1 for error or user interruption.
+
+    Raises:
+        KeyboardInterrupt: Caught and handled when user interrupts the game.
+        Exception: Caught and handled for any other runtime errors.
+    """
     args = parse_args()
     
     # Determine arena size

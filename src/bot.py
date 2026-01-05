@@ -97,16 +97,29 @@ class Bot:
     
     @property
     def is_alive(self) -> bool:
-        """Check if bot is still alive."""
+        """Check if bot is still alive.
+
+        Returns:
+            True if the bot has health greater than zero.
+        """
         return self.health > 0
     
     @property
     def symbol(self) -> str:
-        """Get the ASCII symbol for this bot."""
+        """Get the ASCII symbol for this bot.
+
+        Returns:
+            The first character of the bot's name in uppercase,
+            or '?' if the name is empty.
+        """
         return self.name[0].upper() if self.name else "?"
     
     def get_state(self) -> BotState:
-        """Get immutable state snapshot of this bot."""
+        """Get immutable state snapshot of this bot.
+
+        Returns:
+            A BotState dataclass containing a copy of all relevant bot attributes.
+        """
         return BotState(
             name=self.name,
             health=self.health,
@@ -181,6 +194,11 @@ class Bot:
         return manhattan_distance(self.position, target_pos) <= self.attack_range
     
     def __repr__(self) -> str:
+        """Return a string representation of the bot.
+
+        Returns:
+            A string showing the bot's name, health, and position.
+        """
         return f"Bot({self.name}, hp={self.health}, pos={self.position})"
 
 
@@ -214,7 +232,17 @@ class RandomAI(AIStrategy):
         self.rng = random.Random(seed)
     
     def decide(self, game_state: GameState) -> Action:
-        """Make a random decision."""
+        """Make a random decision.
+
+        Randomly chooses between moving, attacking, or waiting. If attacking,
+        selects a random enemy within range.
+
+        Args:
+            game_state: Current state of the game.
+
+        Returns:
+            A randomly chosen Action.
+        """
         action_type = self.rng.choice(["move", "attack", "wait"])
         
         if action_type == "move":
@@ -242,7 +270,15 @@ class GreedyAI(AIStrategy):
     """AI that always attacks the nearest enemy or moves towards them."""
     
     def decide(self, game_state: GameState) -> Action:
-        """Find nearest enemy and attack or move towards them."""
+        """Find nearest enemy and attack or move towards them.
+
+        Args:
+            game_state: Current state of the game.
+
+        Returns:
+            An Action to attack the nearest enemy if in range,
+            otherwise move towards them.
+        """
         current_pos = game_state.current_bot.position
         attack_range = game_state.current_bot.attack_range
         
@@ -282,7 +318,17 @@ class DefensiveAI(AIStrategy):
         self.preferred_distance = preferred_distance
     
     def decide(self, game_state: GameState) -> Action:
-        """Attack if possible, otherwise maintain distance."""
+        """Attack if possible, otherwise maintain distance.
+
+        Attacks the lowest health enemy in range. If no enemies are in range,
+        moves to maintain the preferred distance from the nearest enemy.
+
+        Args:
+            game_state: Current state of the game.
+
+        Returns:
+            An Action to attack, move, or wait based on enemy positions.
+        """
         current_pos = game_state.current_bot.position
         attack_range = game_state.current_bot.attack_range
         
@@ -334,7 +380,17 @@ class HunterAI(AIStrategy):
     """AI that focuses on weakest enemies."""
     
     def decide(self, game_state: GameState) -> Action:
-        """Hunt the weakest enemy."""
+        """Hunt the weakest enemy.
+
+        Targets the enemy with the lowest health. Attacks if in range,
+        otherwise moves towards them.
+
+        Args:
+            game_state: Current state of the game.
+
+        Returns:
+            An Action to attack or move towards the weakest enemy.
+        """
         current_pos = game_state.current_bot.position
         attack_range = game_state.current_bot.attack_range
         

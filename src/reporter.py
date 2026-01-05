@@ -310,7 +310,11 @@ class Reporter:
         return json.dumps(data, indent=2)
     
     def get_log(self) -> str:
-        """Get the full game log as a string."""
+        """Get the full game log as a string.
+        
+        Returns:
+            The complete game log with all logged messages joined by newlines.
+        """
         return "\n".join(self._log_lines)
     
     def _log(self, message: str) -> None:
